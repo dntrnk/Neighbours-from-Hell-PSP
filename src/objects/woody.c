@@ -1302,7 +1302,7 @@ static void woody_update_in_h_door(Woody* woody) {
                 if (woody->tv_rating >= woody->min_quota || is_this_scene(&Tutorial1Scene)) {
                     NFHMusicPlay(MUSIC_JINGLE_SUCCESS_NORMAL, false);
                 } else {
-                    strcpy(woody->level_end->end_text, "Провал");
+                    strcpy(woody->level_end->end_text, woody->level_end->failed_text);
                     NFHMusicPlay(MUSIC_JINGLE_FAILED, false);
                 }
             }
@@ -1555,7 +1555,7 @@ static void woody_update_level_ending(Woody* woody) {
             woody->state = STATE_LEVEL_STOP;            
         } else if (woody->level_end->counter == 1) {
             // Обновляем данные ЗА КАДР до того, как level_end появится
-            strcpy(woody->level_end->tricks_text, woody->ui_tricks_counter_text);
+            strcpy(woody->level_end->tricks_count_text, woody->ui_tricks_counter_text);
             sprintf(woody->level_end->tv_rating_text, "%d", woody->tv_rating);
         }
     } else {

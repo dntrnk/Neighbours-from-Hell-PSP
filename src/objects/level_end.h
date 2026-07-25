@@ -11,9 +11,19 @@ typedef struct {
     int selected_button;
     int clicked_button;
 
+    char brilliant_text[64];
+    char failed_text[64];
+    char tricks_text[64];
+    char viewer_rating_text[64];
+    char restart_text[64];
+    char ok_text[32];
+
+    int tricks_text_x;
+    int viewer_rating_text_x;
+
     char end_text[64];
     
-    char tricks_text[32];
+    char tricks_count_text[32];
     char tv_rating_text[32];
 
     g2dColor buttons_colors[2];

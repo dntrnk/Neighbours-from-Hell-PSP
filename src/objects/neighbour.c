@@ -1154,8 +1154,8 @@ void neighbour_update(Neighbour* neighbour) {
 
                 case STATE_LOSE_ANIMATION: {
                     if (neighbour->animation_frame == neighbour->animation_length - 1) {
-                        strcpy(neighbour->woody->level_end->end_text, "Провал");
-                        strcpy(neighbour->woody->level_end->tricks_text, neighbour->woody->ui_tricks_counter_text);
+                        strcpy(neighbour->woody->level_end->end_text, neighbour->woody->level_end->failed_text);
+                        strcpy(neighbour->woody->level_end->tricks_count_text, neighbour->woody->ui_tricks_counter_text);
                         sprintf(neighbour->woody->level_end->tv_rating_text, "%d", neighbour->woody->tv_rating);
 
                         neighbour->woody->level_end->counter = 0;
