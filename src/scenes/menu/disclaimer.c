@@ -61,7 +61,7 @@ static void update(void) {
 
     i++;
 
-    if (controls_pressed(PSP_CTRL_CROSS)) {
+    if (controls_pressed(PSP_CTRL_CROSS) && i < 616) {
         i = 616;
     }
 
