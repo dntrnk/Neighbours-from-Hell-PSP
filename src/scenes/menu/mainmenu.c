@@ -330,8 +330,8 @@ static void new_game_menu_draw(void) {
     intraFontPrint(new_game_menu_font, 101, 237 + intraFontTextHeight(new_game_menu_font), return_to_main_menu_text);
     intraFontPrint(new_game_menu_font, 101, 237 + intraFontTextHeight(new_game_menu_font), return_to_main_menu_text);
 
-    intraFontPrint(new_game_menu_font, 270, 217 + intraFontTextHeight(Font_ACMESA), record_text);
-    intraFontPrint(new_game_menu_font, 270, 217 + intraFontTextHeight(Font_ACMESA), record_text);
+    intraFontPrint(new_game_menu_font, 270, 217 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, record_text);
+    intraFontPrint(new_game_menu_font, 270, 217 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, record_text);
 
     intraFontSetStyle(Font_ACMESA, 0.65, BLACK, 0, 0, INTRAFONT_ALIGN_LEFT);
     intraFontActivate(Font_ACMESA, 1);
