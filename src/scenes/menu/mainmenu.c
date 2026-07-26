@@ -110,11 +110,15 @@ static void new_game_menu_init(void) {
         case LANG_ENGLISH:
             new_game_menu_font = Font_ACMESAI_13;
             new_game_menu_text_offset_y = -1;
+
+            scroll_y_limit = 0;
             
             break;
         case LANG_RUSSIAN:
             new_game_menu_font = Font_ACMESA;
             new_game_menu_text_offset_y = 0;
+
+            scroll_y_limit = -8;
 
             break;
     }
@@ -123,7 +127,6 @@ static void new_game_menu_init(void) {
     new_scroll_y = 0.0f;
     new_scroll_y_target = 0.0f;
     scroll_y = 0;
-    scroll_y_limit = -10;
 }
 
 static void new_game_menu_update(void) {
