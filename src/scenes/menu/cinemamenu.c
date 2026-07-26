@@ -66,8 +66,8 @@ static void init(void) {
     jwd = g2d_LoadImage("assets_thq/sprites/ui/menu/jowoodpresents.png", G2D_RGBA8888);
     
     switch (current_lang) {
-        case LANG_RUSSIAN: game_logo_x = 181; game_logo_y = 48; break;
         case LANG_ENGLISH: game_logo_x = 159; game_logo_y = 58; break;
+        case LANG_RUSSIAN: game_logo_x = 181; game_logo_y = 48; break;
     }
 
     intraFontSetStyle(Font_ACMESA, 1, BLACK, 0, 0, INTRAFONT_ALIGN_LEFT);

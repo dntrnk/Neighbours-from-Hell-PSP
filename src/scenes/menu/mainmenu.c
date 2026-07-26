@@ -47,6 +47,19 @@ extern intraFont* Font_BLUEHIGB_10;
 extern intraFont* Font_BLUEHIGB_18;
 
 // new_game_menu //
+
+static intraFont* new_game_menu_font;
+static int new_game_menu_text_offset_y;
+
+static char episode_selection_text[64];
+static char episode_description_text[64];
+static char introduction_text[64];
+static char season_1_text[64];
+static char season_2_text[64];
+static char season_3_text[64];
+static char return_to_main_menu_text[64];
+static char record_text[64];
+
 static bool tutorial_selected;
 
 static float new_scroll_y;
@@ -63,6 +76,49 @@ static inline float lerp(float a, float b, float t) {
 }
 
 static void new_game_menu_init(void) {
+    char loc_filename[512];
+    sprintf(loc_filename, "data/localizations/%s/newgame.json", current_lang_code);
+
+    FILE* loc_file = fopen(loc_filename, "r");
+
+    if (!loc_file) {
+        scene_error("Не удалось открыть файл %s", loc_filename);
+    }
+
+    fseek(loc_file, 0, SEEK_END);
+    long loc_size = ftell(loc_file);
+    fseek(loc_file, 0, SEEK_SET);
+    char* loc_json = malloc(loc_size + 1);
+    fread(loc_json, 1, loc_size, loc_file);
+    loc_json[loc_size] = '\0';
+    fclose(loc_file);
+    cJSON* parsed_loc_json = cJSON_Parse(loc_json);
+    free(loc_json);
+
+    strcpy(episode_selection_text, json_get_item_string(parsed_loc_json, "episode_selection", 63));
+    strcpy(episode_description_text, json_get_item_string(parsed_loc_json, "episode_description", 63));
+    strcpy(introduction_text, json_get_item_string(parsed_loc_json, "introduction", 63));
+    strcpy(season_1_text, json_get_item_string(parsed_loc_json, "season_1", 63));
+    strcpy(season_2_text, json_get_item_string(parsed_loc_json, "season_2", 63));
+    strcpy(season_3_text, json_get_item_string(parsed_loc_json, "season_3", 63));
+    strcpy(return_to_main_menu_text, json_get_item_string(parsed_loc_json, "return_to_main_menu", 63));
+    strcpy(record_text, json_get_item_string(parsed_loc_json, "record", 63));
+
+    cJSON_Delete(parsed_loc_json);
+
+    switch (current_lang) {
+        case LANG_ENGLISH:
+            new_game_menu_font = Font_ACMESAI_13;
+            new_game_menu_text_offset_y = -1;
+            
+            break;
+        case LANG_RUSSIAN:
+            new_game_menu_font = Font_ACMESA;
+            new_game_menu_text_offset_y = 0;
+
+            break;
+    }
+
     tutorial_selected = true;
     new_scroll_y = 0.0f;
     new_scroll_y_target = 0.0f;
@@ -95,7 +151,10 @@ static void new_game_menu_update(void) {
             new_scroll_y = 0.0f;
             new_scroll_y_target = 0.0f;
             scroll_y = 0;
-            scroll_y_limit = -8;
+            switch (current_lang) {
+                case LANG_ENGLISH: scroll_y_limit = 0; break;
+                case LANG_RUSSIAN: scroll_y_limit = -8; break;
+            }
             NFHSoundPlay(SOUND_BUT_HOVER1);
         }
     } else if (controls_pressed(PSP_CTRL_DOWN)) {
@@ -104,7 +163,10 @@ static void new_game_menu_update(void) {
             new_scroll_y = 0.0f;
             new_scroll_y_target = 0.0f;
             scroll_y = 0;
-            scroll_y_limit = -8;
+            switch (current_lang) {
+                case LANG_ENGLISH: scroll_y_limit = -16; break;
+                case LANG_RUSSIAN: scroll_y_limit = -8; break;
+            }
             NFHSoundPlay(SOUND_BUT_HOVER1);
         }
     }
@@ -138,33 +200,72 @@ static void new_game_menu_draw(void) {
     intraFontActivate(Font_BLUEHIGB_10, 1);
 
     if (tutorial_selected) {
-        intraFontPrint(Font_BLUEHIGB_10, 253, 129 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "Поначалу всегда тяжело. Если вы");
-        intraFontPrint(Font_BLUEHIGB_10, 253, 137 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "прочитали руководство,");
-        intraFontPrint(Font_BLUEHIGB_10, 253, 145 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "потренируйтесь с Вуди, пока не");
-        intraFontPrint(Font_BLUEHIGB_10, 253, 153 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "прозвучала команда \'Мотор!\'");
+        switch (current_lang) {
+            case LANG_ENGLISH:
+                intraFontPrint(Font_BLUEHIGB_10, 253, 129 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "The first step is always the");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 137 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "hardest! On this level you can");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 145 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "practise before the show begins.");
 
-        intraFontPrint(Font_BLUEHIGB_10, 253, 165 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "Научитесь водить Вуди по дому,");
-        intraFontPrint(Font_BLUEHIGB_10, 253, 173 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "путешествовать между комнатами");
-        intraFontPrint(Font_BLUEHIGB_10, 253, 181 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "и этажами.");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 157 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "Here you can try out controlling");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 165 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "Woody, making him go through");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 173 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "doors and change floors.");
 
-        intraFontPrint(Font_BLUEHIGB_10, 253, 193 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "Советуем пройти это вступление,");
-        intraFontPrint(Font_BLUEHIGB_10, 253, 201 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "прежде чем переходить");
-        intraFontPrint(Font_BLUEHIGB_10, 253, 209 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "к съемкам.");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 185 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "Try this out before plunging into");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 193 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "the first episode...");
+
+                break;
+            case LANG_RUSSIAN:
+                intraFontPrint(Font_BLUEHIGB_10, 253, 129 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "Поначалу всегда тяжело. Если вы");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 137 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "прочитали руководство,");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 145 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "потренируйтесь с Вуди, пока не");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 153 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "прозвучала команда \'Мотор!\'");
+
+                intraFontPrint(Font_BLUEHIGB_10, 253, 165 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "Научитесь водить Вуди по дому,");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 173 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "путешествовать между комнатами");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 181 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "и этажами.");
+
+                intraFontPrint(Font_BLUEHIGB_10, 253, 193 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "Советуем пройти это вступление,");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 201 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "прежде чем переходить");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 209 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "к съемкам.");
+
+                break;
+        }
     } else {
-        intraFontPrint(Font_BLUEHIGB_10, 253, 129 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "Как мы скоро увидим, наш сосед");
-        intraFontPrint(Font_BLUEHIGB_10, 253, 137 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "тот еще тип.");
+        switch (current_lang) {
+            case LANG_ENGLISH:
+                intraFontPrint(Font_BLUEHIGB_10, 253, 129 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "The neighbour is quite a nasty");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 137 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "customer, as will obvious over time.");
 
-        intraFontPrint(Font_BLUEHIGB_10, 253, 149 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "Редко застанешь его мирно");
-        intraFontPrint(Font_BLUEHIGB_10, 253, 157 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "сидящим в кресле.");
-        intraFontPrint(Font_BLUEHIGB_10, 253, 165 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "Исключения только");
-        intraFontPrint(Font_BLUEHIGB_10, 253, 173 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "подтверждают правило...");
-        intraFontPrint(Font_BLUEHIGB_10, 253, 181 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "Может, он просто затаился");
-        intraFontPrint(Font_BLUEHIGB_10, 253, 189 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "и что то высматривает?");
-        intraFontPrint(Font_BLUEHIGB_10, 275, 187 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, ".");
-        intraFontPrint(Font_BLUEHIGB_10, 276, 187 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, ".");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 149 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "It's a rare thing to find him");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 157 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "quietly sitting on his sofa. And we");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 165 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "all know the exception proves the");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 173 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "rule... But what if he keeps so");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 181 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "quiet only to keep a more watchful");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 189 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "eye on everything around him?");
 
-        intraFontPrint(Font_BLUEHIGB_10, 253, 201 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "Вуди это не по душе. Придется");
-        intraFontPrint(Font_BLUEHIGB_10, 253, 209 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "навестить соседушку...");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 201 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "Woody, for one, doesn't like it at");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 209 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "all, so he decides to drop in on");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 217 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "his neighbour...");
+
+                break;
+            case LANG_RUSSIAN:
+                intraFontPrint(Font_BLUEHIGB_10, 253, 129 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "Как мы скоро увидим, наш сосед");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 137 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "тот еще тип.");
+
+                intraFontPrint(Font_BLUEHIGB_10, 253, 149 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "Редко застанешь его мирно");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 157 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "сидящим в кресле.");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 165 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "Исключения только");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 173 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "подтверждают правило...");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 181 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "Может, он просто затаился");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 189 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "и что то высматривает?");
+                intraFontPrint(Font_BLUEHIGB_10, 275, 187 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, ".");
+                intraFontPrint(Font_BLUEHIGB_10, 276, 187 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, ".");
+
+                intraFontPrint(Font_BLUEHIGB_10, 253, 201 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "Вуди это не по душе. Придется");
+                intraFontPrint(Font_BLUEHIGB_10, 253, 209 + intraFontTextHeight(Font_BLUEHIGB_10) + scroll_y, "навестить соседушку...");
+
+                break;
+        }
     }
 
     g2d_DrawImageExt(BG_NEW_GAME, 0, 0, 480, 129, WHITE, 0, 0, 480, 129, 0, 255, G2D_UP_LEFT);
@@ -175,49 +276,89 @@ static void new_game_menu_draw(void) {
     intraFontActivate(Font_BLUEHIGH_8, 0);
 
     if (tutorial_selected) {
-        intraFontPrint(Font_BLUEHIGH_8, 253, 120 + intraFontTextHeight(Font_BLUEHIGH_8), "Наш герой - Вуди!");
+        switch (current_lang) {
+            case LANG_ENGLISH:
+                intraFontPrint(Font_BLUEHIGH_8, 253, 120 + intraFontTextHeight(Font_BLUEHIGH_8), "Woody, our hero");
+
+                break;
+            case LANG_RUSSIAN:
+                intraFontPrint(Font_BLUEHIGH_8, 253, 120 + intraFontTextHeight(Font_BLUEHIGH_8), "Наш герой - Вуди!");
+                
+                break;
+        }
     } else {
-        intraFontPrint(Font_BLUEHIGH_8, 253, 120 + intraFontTextHeight(Font_BLUEHIGH_8), "Любопытный сосед");
+        switch (current_lang) {
+            case LANG_ENGLISH:
+                intraFontPrint(Font_BLUEHIGH_8, 253, 120 + intraFontTextHeight(Font_BLUEHIGH_8), "The nosy neighbour");
+
+
+                break;
+            case LANG_RUSSIAN:
+                intraFontPrint(Font_BLUEHIGH_8, 253, 120 + intraFontTextHeight(Font_BLUEHIGH_8), "Любопытный сосед");
+                
+                break;
+        }
     }
 
-    intraFontSetStyle(Font_ACMESA, 0.65, WHITE, 0, 0, INTRAFONT_ALIGN_LEFT);
-    intraFontActivate(Font_ACMESA, 1);
-    intraFontPrint(Font_ACMESA, 94, 7 + intraFontTextHeight(Font_ACMESA), "Список серий");
-    intraFontPrint(Font_ACMESA, 94, 7 + intraFontTextHeight(Font_ACMESA), "Список серий");
+    intraFontSetStyle(new_game_menu_font, 0.65, WHITE, 0, 0, INTRAFONT_ALIGN_LEFT);
+    intraFontActivate(new_game_menu_font, 1);
+    intraFontPrint(new_game_menu_font, 94, 7 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, episode_selection_text);
+    intraFontPrint(new_game_menu_font, 94, 7 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, episode_selection_text);
 
-    intraFontSetStyle(Font_ACMESA, 0.65, WHITE, 0, 0, INTRAFONT_ALIGN_RIGHT);
-    intraFontActivate(Font_ACMESA, 1);
-    intraFontPrint(Font_ACMESA, 409, 7 + intraFontTextHeight(Font_ACMESA), "Описание серии");
-    intraFontPrint(Font_ACMESA, 409, 7 + intraFontTextHeight(Font_ACMESA), "Описание серии");
+    intraFontSetStyle(new_game_menu_font, 0.65, WHITE, 0, 0, INTRAFONT_ALIGN_RIGHT);
+    intraFontActivate(new_game_menu_font, 1);
+    intraFontPrint(new_game_menu_font, 409, 7 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, episode_description_text);
+    intraFontPrint(new_game_menu_font, 409, 7 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, episode_description_text);
+
+    intraFontSetStyle(new_game_menu_font, 0.65, BLACK, 0, 0, INTRAFONT_ALIGN_LEFT);
+    intraFontActivate(new_game_menu_font, 1);
+    intraFontPrint(new_game_menu_font, 79, 29 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, introduction_text);
+    intraFontPrint(new_game_menu_font, 79, 29 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, introduction_text);
+
+    intraFontPrint(new_game_menu_font, 79, 74 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, season_1_text);
+    intraFontPrint(new_game_menu_font, 79, 74 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, season_1_text);
+
+    intraFontPrint(new_game_menu_font, 79, 148 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, season_2_text);
+    intraFontPrint(new_game_menu_font, 79, 148 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, season_2_text);
+
+    intraFontPrint(new_game_menu_font, 79, 193 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, season_3_text);
+    intraFontPrint(new_game_menu_font, 79, 193 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, season_3_text);
+
+    intraFontPrint(new_game_menu_font, 101, 237 + intraFontTextHeight(new_game_menu_font), return_to_main_menu_text);
+    intraFontPrint(new_game_menu_font, 101, 237 + intraFontTextHeight(new_game_menu_font), return_to_main_menu_text);
+
+    intraFontPrint(new_game_menu_font, 270, 217 + intraFontTextHeight(Font_ACMESA), record_text);
+    intraFontPrint(new_game_menu_font, 270, 217 + intraFontTextHeight(Font_ACMESA), record_text);
 
     intraFontSetStyle(Font_ACMESA, 0.65, BLACK, 0, 0, INTRAFONT_ALIGN_LEFT);
     intraFontActivate(Font_ACMESA, 1);
-    intraFontPrint(Font_ACMESA, 79, 29 + intraFontTextHeight(Font_ACMESA), "Пилотные серии");
-    intraFontPrint(Font_ACMESA, 79, 29 + intraFontTextHeight(Font_ACMESA), "Пилотные серии");
 
-    intraFontPrint(Font_ACMESA, 79, 74 + intraFontTextHeight(Font_ACMESA), "Сезон 1");
-    intraFontPrint(Font_ACMESA, 79, 74 + intraFontTextHeight(Font_ACMESA), "Сезон 1");
+    switch (current_lang) {
+        case LANG_ENGLISH:
+            intraFontPrint(Font_ACMESA, 369, 221 + intraFontTextHeight(Font_ACMESA), "   play");
+            intraFontPrint(Font_ACMESA, 369, 221 + intraFontTextHeight(Font_ACMESA), "   play");
+            intraFontPrint(Font_ACMESA, 370, 220 + intraFontTextHeight(Font_ACMESA), "\n\n\n\nepisode");
+            intraFontPrint(Font_ACMESA, 370, 220 + intraFontTextHeight(Font_ACMESA), "\n\n\n\nepisode");
 
-    intraFontPrint(Font_ACMESA, 79, 148 + intraFontTextHeight(Font_ACMESA), "Сезон 2");
-    intraFontPrint(Font_ACMESA, 79, 148 + intraFontTextHeight(Font_ACMESA), "Сезон 2");
+            intraFontPrint(Font_ACMESA, 262, 227 + intraFontTextHeight(Font_ACMESA), "tricks played");
+            intraFontPrint(Font_ACMESA, 262, 227 + intraFontTextHeight(Font_ACMESA), "tricks played");
 
-    intraFontPrint(Font_ACMESA, 79, 193 + intraFontTextHeight(Font_ACMESA), "Сезон 3");
-    intraFontPrint(Font_ACMESA, 79, 193 + intraFontTextHeight(Font_ACMESA), "Сезон 3");
+            intraFontPrint(Font_ACMESA, 328, 227 + intraFontTextHeight(Font_ACMESA), "rating");
+            intraFontPrint(Font_ACMESA, 328, 227 + intraFontTextHeight(Font_ACMESA), "rating");
 
-    intraFontPrint(Font_ACMESA, 101, 237 + intraFontTextHeight(Font_ACMESA), "Вернуться в главное меню");
-    intraFontPrint(Font_ACMESA, 101, 237 + intraFontTextHeight(Font_ACMESA), "Вернуться в главное меню");
+            break;
+        case LANG_RUSSIAN:
+            intraFontPrint(Font_ACMESA, 370, 226 + intraFontTextHeight(Font_ACMESA), "Съемка");
+            intraFontPrint(Font_ACMESA, 370, 226 + intraFontTextHeight(Font_ACMESA), "Съемка");
 
-    intraFontPrint(Font_ACMESA, 270, 217 + intraFontTextHeight(Font_ACMESA), "Рекорд серии:");
-    intraFontPrint(Font_ACMESA, 270, 217 + intraFontTextHeight(Font_ACMESA), "Рекорд серии:");
+            intraFontPrint(Font_ACMESA, 270, 227 + intraFontTextHeight(Font_ACMESA), "Пакостей");
+            intraFontPrint(Font_ACMESA, 270, 227 + intraFontTextHeight(Font_ACMESA), "Пакостей");
 
-    intraFontPrint(Font_ACMESA, 270, 227 + intraFontTextHeight(Font_ACMESA), "Пакостей");
-    intraFontPrint(Font_ACMESA, 270, 227 + intraFontTextHeight(Font_ACMESA), "Пакостей");
-
-    intraFontPrint(Font_ACMESA, 326, 227 + intraFontTextHeight(Font_ACMESA), "Оценка");
-    intraFontPrint(Font_ACMESA, 326, 227 + intraFontTextHeight(Font_ACMESA), "Оценка");
-
-    intraFontPrint(Font_ACMESA, 370, 226 + intraFontTextHeight(Font_ACMESA), "Съемка");
-    intraFontPrint(Font_ACMESA, 370, 226 + intraFontTextHeight(Font_ACMESA), "Съемка");
+            intraFontPrint(Font_ACMESA, 326, 227 + intraFontTextHeight(Font_ACMESA), "Оценка");
+            intraFontPrint(Font_ACMESA, 326, 227 + intraFontTextHeight(Font_ACMESA), "Оценка");
+            
+            break;
+    }
 
     // Статистика уровня... ну пока что просто заглушка будет
     intraFontSetStyle(Font_BLUEHIGB_10, 1, BLACK, 0, 0, INTRAFONT_ALIGN_RIGHT);
@@ -247,8 +388,18 @@ static void new_game_menu_draw(void) {
     intraFontSetStyle(Font_BLUEHIGH_10, 1, WHITE, 0, 0, INTRAFONT_ALIGN_LEFT);
     intraFontActivate(Font_BLUEHIGH_10, 1);
 
-    intraFontPrint(Font_BLUEHIGH_10, 329, 80 + intraFontTextHeight(Font_BLUEHIGH_10), "Оценка");
-    intraFontPrint(Font_BLUEHIGH_10, 374, 80 + intraFontTextHeight(Font_BLUEHIGH_10), "Время");
+    switch (current_lang) {
+        case LANG_ENGLISH:
+            intraFontPrint(Font_BLUEHIGH_10, 330, 80 + intraFontTextHeight(Font_BLUEHIGH_10), "Rating");
+            intraFontPrint(Font_BLUEHIGH_10, 369, 80 + intraFontTextHeight(Font_BLUEHIGH_10), "Duration");
+
+            break;
+        case LANG_RUSSIAN:
+            intraFontPrint(Font_BLUEHIGH_10, 329, 80 + intraFontTextHeight(Font_BLUEHIGH_10), "Оценка");
+            intraFontPrint(Font_BLUEHIGH_10, 374, 80 + intraFontTextHeight(Font_BLUEHIGH_10), "Время");
+
+            break;
+    }
 
     intraFontSetStyle(Font_BLUEHIGB_10, 1, WHITE, 0, 0, INTRAFONT_ALIGN_RIGHT);
     intraFontActivate(Font_BLUEHIGB_10, 1);
@@ -257,34 +408,86 @@ static void new_game_menu_draw(void) {
         intraFontPrint(Font_BLUEHIGB_10, 362, 71 + intraFontTextHeight(Font_BLUEHIGB_10), "100%");
         intraFontPrint(Font_BLUEHIGB_10, 362, 71 + intraFontTextHeight(Font_BLUEHIGB_10), "100%");
 
-        intraFontPrint(Font_BLUEHIGB_10, 407, 71 + intraFontTextHeight(Font_BLUEHIGB_10), "0:00мин");
-        intraFontPrint(Font_BLUEHIGB_10, 407, 71 + intraFontTextHeight(Font_BLUEHIGB_10), "0:00мин");
+        switch (current_lang) {
+            case LANG_ENGLISH:
+                intraFontPrint(Font_BLUEHIGB_10, 406, 71 + intraFontTextHeight(Font_BLUEHIGB_10), "0:00min");
+                intraFontPrint(Font_BLUEHIGB_10, 406, 71 + intraFontTextHeight(Font_BLUEHIGB_10), "0:00min");
+
+                break;
+            case LANG_RUSSIAN:
+                intraFontPrint(Font_BLUEHIGB_10, 407, 71 + intraFontTextHeight(Font_BLUEHIGB_10), "0:00мин");
+                intraFontPrint(Font_BLUEHIGB_10, 407, 71 + intraFontTextHeight(Font_BLUEHIGB_10), "0:00мин");
+
+                break;
+        }
     } else {
         intraFontPrint(Font_BLUEHIGB_10, 362, 71 + intraFontTextHeight(Font_BLUEHIGB_10), "50%");
         intraFontPrint(Font_BLUEHIGB_10, 362, 71 + intraFontTextHeight(Font_BLUEHIGB_10), "50%");
 
-        intraFontPrint(Font_BLUEHIGB_10, 407, 71 + intraFontTextHeight(Font_BLUEHIGB_10), "5:00мин");
-        intraFontPrint(Font_BLUEHIGB_10, 407, 71 + intraFontTextHeight(Font_BLUEHIGB_10), "5:00мин");
-    }
+        switch (current_lang) {
+            case LANG_ENGLISH:
+                intraFontPrint(Font_BLUEHIGB_10, 406, 71 + intraFontTextHeight(Font_BLUEHIGB_10), "5:00min");
+                intraFontPrint(Font_BLUEHIGB_10, 406, 71 + intraFontTextHeight(Font_BLUEHIGB_10), "5:00min");
 
+                break;
+            case LANG_RUSSIAN:
+                intraFontPrint(Font_BLUEHIGB_10, 407, 71 + intraFontTextHeight(Font_BLUEHIGB_10), "5:00мин");
+                intraFontPrint(Font_BLUEHIGB_10, 407, 71 + intraFontTextHeight(Font_BLUEHIGB_10), "5:00мин");
+
+                break;
+        }
+    }
 
     // Подсказка
     intraFontSetStyle(Font_BLUEHIGB_10, 1, MENU_BLUE, 0, 0, INTRAFONT_ALIGN_LEFT);
     intraFontActivate(Font_BLUEHIGB_10, 1);
-    intraFontPrint(Font_BLUEHIGB_10, 341, 94 + intraFontTextHeight(Font_BLUEHIGB_10), "Подсказка!");
+
+    switch (current_lang) {
+        case LANG_ENGLISH:
+            intraFontPrint(Font_BLUEHIGB_10, 355, 94 + intraFontTextHeight(Font_BLUEHIGB_10), "Hint!");
+
+            break;
+        case LANG_RUSSIAN:    
+            intraFontPrint(Font_BLUEHIGB_10, 341, 94 + intraFontTextHeight(Font_BLUEHIGB_10), "Подсказка!");
+
+            break;
+    }
 
     intraFontSetStyle(Font_BLUEHIGH_8, 1, BLACK, 0, 0, INTRAFONT_ALIGN_LEFT);
     intraFontActivate(Font_BLUEHIGH_8, 0);
 
     if (tutorial_selected) {
-        intraFontPrint(Font_BLUEHIGH_8, 335, 101 + intraFontTextHeight(Font_BLUEHIGH_8), "Слушайте советы");
-        intraFontPrint(Font_BLUEHIGH_8, 339, 101+6 + intraFontTextHeight(Font_BLUEHIGH_8), "режиссера! Он");
-        intraFontPrint(Font_BLUEHIGH_8, 332, 101+6+6 + intraFontTextHeight(Font_BLUEHIGH_8), "подскажет вам, что");
-        intraFontPrint(Font_BLUEHIGH_8, 354, 101+6+6+6 + intraFontTextHeight(Font_BLUEHIGH_8), "делать.");
+        switch (current_lang) {
+            case LANG_ENGLISH:
+                intraFontPrint(Font_BLUEHIGH_8, 334, 101 + intraFontTextHeight(Font_BLUEHIGH_8), "Listen carefully to");
+                intraFontPrint(Font_BLUEHIGH_8, 329, 101+6 + intraFontTextHeight(Font_BLUEHIGH_8), "what the director has");
+                intraFontPrint(Font_BLUEHIGH_8, 326, 101+6+6 + intraFontTextHeight(Font_BLUEHIGH_8), "to tell you! It will make");
+                intraFontPrint(Font_BLUEHIGH_8, 335, 101+6+6+6 + intraFontTextHeight(Font_BLUEHIGH_8), "things a lot easier.");
+
+                break;
+            case LANG_RUSSIAN:
+                intraFontPrint(Font_BLUEHIGH_8, 335, 101 + intraFontTextHeight(Font_BLUEHIGH_8), "Слушайте советы");
+                intraFontPrint(Font_BLUEHIGH_8, 339, 101+6 + intraFontTextHeight(Font_BLUEHIGH_8), "режиссера! Он");
+                intraFontPrint(Font_BLUEHIGH_8, 332, 101+6+6 + intraFontTextHeight(Font_BLUEHIGH_8), "подскажет вам, что");
+                intraFontPrint(Font_BLUEHIGH_8, 354, 101+6+6+6 + intraFontTextHeight(Font_BLUEHIGH_8), "делать.");
+
+                break;
+        }
     } else {
-        intraFontPrint(Font_BLUEHIGH_8, 330, 104 + intraFontTextHeight(Font_BLUEHIGH_8), "Некоторые пакости в");
-        intraFontPrint(Font_BLUEHIGH_8, 340, 104+6 + intraFontTextHeight(Font_BLUEHIGH_8), "сериях можно");
-        intraFontPrint(Font_BLUEHIGH_8, 345, 104+6+6 + intraFontTextHeight(Font_BLUEHIGH_8), "пропускать.");
+        switch (current_lang) {
+            case LANG_ENGLISH:
+                intraFontPrint(Font_BLUEHIGH_8, 328, 104 + intraFontTextHeight(Font_BLUEHIGH_8), "You don't have to find");
+                intraFontPrint(Font_BLUEHIGH_8, 332, 104+6 + intraFontTextHeight(Font_BLUEHIGH_8), "all the tricks in one");
+                intraFontPrint(Font_BLUEHIGH_8, 327, 104+6+6 + intraFontTextHeight(Font_BLUEHIGH_8), "episode to complete it!");
+
+                break;
+            case LANG_RUSSIAN:
+                intraFontPrint(Font_BLUEHIGH_8, 330, 104 + intraFontTextHeight(Font_BLUEHIGH_8), "Некоторые пакости в");
+                intraFontPrint(Font_BLUEHIGH_8, 340, 104+6 + intraFontTextHeight(Font_BLUEHIGH_8), "сериях можно");
+                intraFontPrint(Font_BLUEHIGH_8, 345, 104+6+6 + intraFontTextHeight(Font_BLUEHIGH_8), "пропускать.");
+
+                break;
+        }
     }
 
     g2d_DrawImageExt(SpriteList_BUTTONS, 386 + 9, 241 + 9, 23, 23, WHITE, 0, 0, 23, 23, 0, 255, G2D_UP_LEFT); // CROSS
@@ -292,15 +495,35 @@ static void new_game_menu_draw(void) {
 
 
     // Название уровня
-    intraFontSetStyle(Font_ACMESA, 0.8, BLACK, 0, 0, INTRAFONT_ALIGN_LEFT);
-    intraFontActivate(Font_ACMESA, 1);
+    intraFontSetStyle(new_game_menu_font, 0.8, BLACK, 0, 0, INTRAFONT_ALIGN_LEFT);
+    intraFontActivate(new_game_menu_font, 1);
     
     if (tutorial_selected) {
-        intraFontPrint(Font_ACMESA, 255, 35 + intraFontTextHeight(Font_ACMESA), "Первые шаги");
-        intraFontPrint(Font_ACMESA, 255, 35 + intraFontTextHeight(Font_ACMESA), "Первые шаги");
+        switch (current_lang) {
+            case LANG_ENGLISH:
+                intraFontPrint(new_game_menu_font, 255, 35 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, "first steps");
+                intraFontPrint(new_game_menu_font, 255, 35 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, "first steps");
+
+                break;
+            case LANG_RUSSIAN:
+                intraFontPrint(new_game_menu_font, 255, 35 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, "Первые шаги");
+                intraFontPrint(new_game_menu_font, 255, 35 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, "Первые шаги");
+
+                break;
+        }
     } else {
-        intraFontPrint(Font_ACMESA, 255, 29 + intraFontTextHeight(Font_ACMESA), "Сделал гадость - сердцу\n\n\n\nрадость");
-        intraFontPrint(Font_ACMESA, 255, 29 + intraFontTextHeight(Font_ACMESA), "Сделал гадость - сердцу\n\n\n\nрадость");
+        switch (current_lang) {
+            case LANG_ENGLISH:
+                intraFontPrint(new_game_menu_font, 255, 35 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, "the first trick");
+                intraFontPrint(new_game_menu_font, 255, 35 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, "the first trick");
+                
+                break;
+            case LANG_RUSSIAN:
+                intraFontPrint(new_game_menu_font, 255, 29 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, "Сделал гадость - сердцу\n\n\n\nрадость");
+                intraFontPrint(new_game_menu_font, 255, 29 + intraFontTextHeight(new_game_menu_font) + new_game_menu_text_offset_y, "Сделал гадость - сердцу\n\n\n\nрадость");
+
+                break;
+        }
     }
 
     if (tutorial_selected) {
@@ -441,20 +664,20 @@ static void mainmenu_init(void) {
     cJSON_Delete(parsed_loc_json);
 
     switch (current_lang) {
-        case LANG_RUSSIAN:
-            game_logo_x = 186;
-            game_logo_y = 7;
-
-            menu_buttons_font = Font_ACMESA;
-            menu_buttons_text_offset_y = 0;
-
-            break;
         case LANG_ENGLISH:
             game_logo_x = 164;
             game_logo_y = 17;
 
             menu_buttons_font = Font_ACMESAI_13;
             menu_buttons_text_offset_y = -1;
+
+            break;
+        case LANG_RUSSIAN:
+            game_logo_x = 186;
+            game_logo_y = 7;
+
+            menu_buttons_font = Font_ACMESA;
+            menu_buttons_text_offset_y = 0;
 
             break;
     }

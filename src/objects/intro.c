@@ -91,14 +91,14 @@ Intro* intro_create(
     intro->nfh_logo_y = 48;
 
     switch (current_lang) {
-        case LANG_RUSSIAN:
-            intro->nfh_logo_offset_x = 0;
-            intro->nfh_logo_offset_y = 0;
-
-            break;
         case LANG_ENGLISH:
             intro->nfh_logo_offset_x = -22;
             intro->nfh_logo_offset_y = 10;
+
+            break;
+        case LANG_RUSSIAN:
+            intro->nfh_logo_offset_x = 0;
+            intro->nfh_logo_offset_y = 0;
 
             break;
     }
