@@ -24,7 +24,6 @@
 
 extern g2dImage* SpriteAtlas_INTRO;
 extern g2dImage* Sprite_NFH_LOGO;
-extern g2dImage* Sprite_LOADING_TEXT_DATA;
 
 extern intraFont* Font_ACMESA_17_9;
 extern intraFont* Font_ACMESAI_17_9;
@@ -226,7 +225,21 @@ void intro_draw_loading(int progress) {
     if (progress != 0)
         g2d_DrawImageExt(SpriteAtlas_INTRO, 147, 216, progress, 26, WHITE, 0, 298, progress, 26, 0, 255, G2D_UP_LEFT);
 
-    g2d_DrawImage(Sprite_LOADING_TEXT_DATA, 175, 250, WHITE, 0, 255, G2D_UP_LEFT);
+    intraFontSetStyle(Font_ACMESAI_13, 0.9f, WHITE, 0, 0, INTRAFONT_ALIGN_CENTER);
+    intraFontActivate(Font_ACMESAI_13, 0);
+
+    switch (current_lang) {
+        case LANG_ENGLISH:
+            intraFontPrint(Font_ACMESAI_13, 240, 249 + intraFontTextHeight(Font_ACMESAI_13), "loading data...");
+            intraFontPrint(Font_ACMESAI_13, 240, 249 + intraFontTextHeight(Font_ACMESAI_13), "loading data...");
+
+            break;
+        case LANG_RUSSIAN:
+            intraFontPrint(Font_ACMESAI_13, 240, 249 + intraFontTextHeight(Font_ACMESAI_13), "загрузка данных...");
+            intraFontPrint(Font_ACMESAI_13, 240, 249 + intraFontTextHeight(Font_ACMESAI_13), "загрузка данных...");
+
+            break;
+    }
 }
 
 void intro_draw(const Intro* intro) {
