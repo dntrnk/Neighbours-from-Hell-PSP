@@ -27,6 +27,8 @@
 #include "../../objects/tutorial.h"
 #include "../../objects/level_end.h"
 
+#include "../../objects/localizations.h"
+
 #define CG_ORANGE_BREAKDOWNS G2D_RGB(254, 159, 0)
 
 extern Scene PauseScene;
@@ -246,8 +248,27 @@ static void init(void) {
     cJSON* parsed_json = cJSON_Parse(json);
     free(json);
 
+    char loc_filename[512];
+    sprintf(loc_filename, "data/localizations/%s/level_peep.json", current_lang_code);
+
+    FILE* loc_file = fopen(loc_filename, "r");
+
+    if (!loc_file) {
+        scene_error("Не удалось открыть файл %s", loc_filename);
+    }
+
+    fseek(loc_file, 0, SEEK_END);
+    long loc_size = ftell(loc_file);
+    fseek(loc_file, 0, SEEK_SET);
+    char* loc_json = malloc(loc_size + 1);
+    fread(loc_json, 1, loc_size, loc_file);
+    loc_json[loc_size] = '\0';
+    fclose(loc_file);
+    cJSON* parsed_loc_json = cJSON_Parse(loc_json);
+    free(loc_json);
+
     // Интро
-    current_episode_name = json_get_item_string(parsed_json, "episode_name", 127);
+    current_episode_name = json_get_item_string(parsed_loc_json, "episode_name", 127);
 
     intro = intro_create(
         current_episode_name, // episode_name
@@ -428,6 +449,13 @@ static void init(void) {
             .on_trick = NULL,
             .on_untrick = NULL
         };
+
+        if (current_lang == LANG_ENGLISH) {
+            strcpy(new_look_object1->hint_text, "Look at locked door");
+            strcpy(new_look_object1->use_hint_text, "locked door");
+            strcpy(new_look_object1->phrase_text, "This door leads to the\n\n\nbedroom. I can't go\n\n\nthrough here.");
+        }
+
         look_objects[ROOM_LIR][0] = new_look_object1;
     }
 
@@ -466,6 +494,13 @@ static void init(void) {
             .on_trick = NULL,
             .on_untrick = NULL
         };
+
+        if (current_lang == LANG_ENGLISH) {
+            strcpy(new_look_object2->hint_text, "Look at locked door");
+            strcpy(new_look_object2->use_hint_text, "locked door");
+            strcpy(new_look_object2->phrase_text, "This door leads to the\n\n\nbasement. I can't go\n\n\nthrough here.");
+        }
+
         look_objects[ROOM_ANC][0] = new_look_object2;
     }
 
@@ -507,6 +542,16 @@ static void init(void) {
             .on_trick = microwave_on_trick,
             .on_untrick = microwave_on_untrick
         };
+
+        if (current_lang == LANG_ENGLISH) {
+            strcpy(new_look_object3->hint_text, "Look at microwave");
+            strcpy(new_look_object3->use_hint_text, "microwave");
+            strcpy(new_look_object3->tricked_hint_text, "Look at dirty microwave");
+            strcpy(new_look_object3->tricked_use_hint_text, "dirty microwave");
+            strcpy(new_look_object3->phrase_text, "A microwave. I've heard\n\n\nthat eggs explode when\n\n\nthey are cooked in it.");
+            strcpy(new_look_object3->tricked_phrase_text, "I think the egg is done\n\n\nnow.");
+        }
+
         look_objects[ROOM_KIT][0] = new_look_object3;
     }
 
@@ -548,8 +593,19 @@ static void init(void) {
             .on_trick = binoculars_on_trick,
             .on_untrick = binoculars_on_untrick
         };
+
+        if (current_lang == LANG_ENGLISH) {
+            strcpy(new_look_object4->hint_text, "Look at binoculars");
+            strcpy(new_look_object4->use_hint_text, "binoculars");
+            strcpy(new_look_object4->tricked_hint_text, "Look at sticky binoculars");
+            strcpy(new_look_object4->tricked_use_hint_text, "sticky binoculars");
+            strcpy(new_look_object4->phrase_text, "These are the binoculars\n\n\nmy neighbour uses to\n\n\npeep at the lady\n\n\nopposite undressing!");
+            strcpy(new_look_object4->tricked_phrase_text, "Sticky binoculars may\n\n\nbecome the contact\n\n\nlenses of the future.");
+        }
+
         look_objects[ROOM_KIT][1] = new_look_object4;
     }
+
 
     Sprite_SOFA_MS = g2d_LoadImage("assets_thq/sprites/lir/sofa/sofa_ms.png", G2D_CLUT8);
 
@@ -588,6 +644,18 @@ static void init(void) {
             .on_trick = NULL,
             .on_untrick = NULL
         };
+
+        if (current_lang == LANG_ENGLISH) {
+            strcpy(new_look_object5->hint_text, "Look at sofa");
+            strcpy(new_look_object5->use_hint_text, "sofa");
+            strcpy(new_look_object5->tricked_hint_text, "Look at farting sofa");
+            strcpy(new_look_object5->tricked_use_hint_text, "farting sofa");
+            strcpy(new_look_object5->phrase_text, "That's where my neighbour\n\n\nwatches TV.");
+            strcpy(new_look_object5->tricked_phrase_text, "The neighbour is in for a\n\n\nbig surprise when he sits\n\n\ndown here.");
+            new_look_object5->tricked_phrase_y = 0;
+            new_look_object5->tricked_bubble_size = 18;
+        }
+
         look_objects[ROOM_LIR][1] = new_look_object5;
     }
 
@@ -628,6 +696,15 @@ static void init(void) {
             .on_trick = NULL,
             .on_untrick = NULL
         };
+
+        if (current_lang == LANG_ENGLISH) {
+            strcpy(new_look_object6->hint_text, "Look at twisted TV antenna");
+            strcpy(new_look_object6->use_hint_text, "twisted TV antenna");
+            strcpy(new_look_object6->phrase_text, "My neighbour will receive\n\n\nall new programmes now\n\n\nthat i've modified his\n\n\nantenna.");
+            new_look_object6->phrase_y = -6;
+            new_look_object6->bubble_size = 22;
+        }
+
         look_objects[ROOM_LIR][2] = new_look_object6;
     }
 
@@ -645,17 +722,34 @@ static void init(void) {
 
         if (!new_hideout) continue;
 
-        *new_hideout = (Hideout) {
-            .type = HIDEOUT_WARDROBE, // TODO: ДОБАВИТЬ ПАРС ЭТОГО ЗНАЧЕНИЯ
-            .collision_x = json_get_item_number(parsed_current_hideout, "collision_x"),
-            .collision_y = json_get_item_number(parsed_current_hideout, "collision_y"),
-            .use_hint_text = "шкаф",
-            .hint_id = get_unique_hint_id()
-        };
+        switch (current_lang) {
+            case LANG_ENGLISH: {
+                *new_hideout = (Hideout) {
+                    .type = HIDEOUT_WARDROBE, // TODO: ДОБАВИТЬ ПАРС ЭТОГО ЗНАЧЕНИЯ
+                    .collision_x = json_get_item_number(parsed_current_hideout, "collision_x"),
+                    .collision_y = json_get_item_number(parsed_current_hideout, "collision_y"),
+                    .hint_enter_text = "Hide in the wardrobe", //
+                    .hint_exit_text = "Leave the wardrobe", //
+                    .use_hint_text = "wardrobe",
+                    .hint_id = get_unique_hint_id()
+                };
 
-        strcpy(new_hideout->hint_enter_text, json_get_item_string(parsed_current_hideout, "hint_enter_text", 255));
-        strcpy(new_hideout->hint_exit_text, json_get_item_string(parsed_current_hideout, "hint_exit_text", 255));
+                break;
+            }
+            case LANG_RUSSIAN: {
+                *new_hideout = (Hideout) {
+                    .type = HIDEOUT_WARDROBE, // TODO: ДОБАВИТЬ ПАРС ЭТОГО ЗНАЧЕНИЯ
+                    .collision_x = json_get_item_number(parsed_current_hideout, "collision_x"),
+                    .collision_y = json_get_item_number(parsed_current_hideout, "collision_y"),
+                    .hint_enter_text = "Спрятаться в шкафу", //
+                    .hint_exit_text = "Выйти из шкафа", //
+                    .use_hint_text = "шкаф",
+                    .hint_id = get_unique_hint_id()
+                };
 
+                break;
+            }
+        }
         hideouts[room] = new_hideout;
     }
 
@@ -687,6 +781,12 @@ static void init(void) {
             .opened = false,
             .side = SIDE_UP_MID
         };
+
+        if (current_lang == LANG_ENGLISH) {
+            strcpy(new_storage1->hint_text, "Examine chest of drawers");
+            strcpy(new_storage1->use_hint_text, "chest of drawers");
+        }
+
         storages[ROOM_ANC][0] = new_storage1;
     }
 
@@ -711,6 +811,12 @@ static void init(void) {
             .opened = false,
             .side = SIDE_LEFT_HIGH
         };
+
+        if (current_lang == LANG_ENGLISH) {
+            strcpy(new_storage2->hint_text, "Examine medicine cabinet");
+            strcpy(new_storage2->use_hint_text, "medicine cabinet");
+        }
+
         storages[ROOM_TOI][0] = new_storage2;
     }
 
@@ -735,6 +841,12 @@ static void init(void) {
             .opened = false,
             .side = SIDE_UP_MID
         };
+
+        if (current_lang == LANG_ENGLISH) {
+            strcpy(new_storage3->hint_text, "Examine fridge");
+            strcpy(new_storage3->use_hint_text, "fridge");
+        }
+
         storages[ROOM_KIT][0] = new_storage3;
     }
 
@@ -776,6 +888,12 @@ static void init(void) {
             .on_trick = tv_on_trick,
             .on_untrick = tv_on_untrick
         };
+
+        if (current_lang == LANG_ENGLISH) {
+            strcpy(new_use_object1->hint_text, "Use TV antenna");
+            strcpy(new_use_object1->use_hint_text, "TV antenna");
+        }
+
         use_objects[ROOM_LIR][0] = new_use_object1;
     }
 
@@ -896,6 +1014,7 @@ static void init(void) {
     pause_button_pressed = false;
 
     cJSON_Delete(parsed_json);
+    cJSON_Delete(parsed_loc_json);
 
     NFHMusicPlay(MUSIC_JINGLE_LEVELSTART, false);
 }

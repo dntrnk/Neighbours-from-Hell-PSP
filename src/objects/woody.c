@@ -10,6 +10,8 @@
 
 #include "../objects/scene_manager.h"
 
+#include "../objects/localizations.h"
+
 #define CG_YELLOW_TRICKS G2D_RGB(239, 239, 0)
 #define CG_BLUE_TIMER G2D_RGB(121, 181, 181)
 #define COLOR_GREEN_PERCENT G2D_RGB(132, 175, 109)
@@ -663,10 +665,29 @@ static void woody_hints_update(Woody* woody) {
 
                 Hint* current_hint = &woody->hints[0];
                 if (woody->inventory_using) {
+                    // ПОТОМ НОРМАЛЬНО СДЕЛАТЬ А НЕ ЧЕРЕЗ switch case
                     if (current_look_object->tricked) {
-                        sprintf(current_hint->text, "Использовать %s на %s", item_use_names[woody->inventory[woody->selected_item]], current_look_object->tricked_use_hint_text);
+                        switch (current_lang) {
+                            case LANG_ENGLISH:
+                                sprintf(current_hint->text, "Use %s with %s", item_use_names_en[woody->inventory[woody->selected_item]], current_look_object->tricked_use_hint_text);
+                                
+                                break;
+                            case LANG_RUSSIAN:
+                                sprintf(current_hint->text, "Использовать %s на %s", item_use_names_ru[woody->inventory[woody->selected_item]], current_look_object->tricked_use_hint_text);
+
+                                break;
+                        }
                     } else {
-                        sprintf(current_hint->text, "Использовать %s на %s", item_use_names[woody->inventory[woody->selected_item]], current_look_object->use_hint_text);
+                        switch (current_lang) {
+                            case LANG_ENGLISH:
+                                sprintf(current_hint->text, "Use %s with %s", item_use_names_en[woody->inventory[woody->selected_item]], current_look_object->use_hint_text);
+
+                                break;
+                            case LANG_RUSSIAN:
+                                sprintf(current_hint->text, "Использовать %s на %s", item_use_names_ru[woody->inventory[woody->selected_item]], current_look_object->use_hint_text);
+
+                                break;
+                        }
                     }
                 } else {
                     if (current_look_object->tricked) {
@@ -697,7 +718,16 @@ static void woody_hints_update(Woody* woody) {
 
             Hint* current_hint = &woody->hints[0];
             if (woody->inventory_using) {
-                sprintf(current_hint->text, "Использовать %s на %s", item_use_names[woody->inventory[woody->selected_item]], current_hideout->use_hint_text);
+                switch (current_lang) {
+                    case LANG_ENGLISH:
+                        sprintf(current_hint->text, "Use %s with %s", item_use_names_en[woody->inventory[woody->selected_item]], current_hideout->use_hint_text);
+
+                        break;
+                    case LANG_RUSSIAN:
+                        sprintf(current_hint->text, "Использовать %s на %s", item_use_names_ru[woody->inventory[woody->selected_item]], current_hideout->use_hint_text);
+
+                        break;
+                }
             } else {
                 strcpy(current_hint->text, current_hideout->hint_enter_text);
             }
@@ -729,7 +759,16 @@ static void woody_hints_update(Woody* woody) {
 
                 Hint* current_hint = &woody->hints[0];
                 if (woody->inventory_using) {
-                    sprintf(current_hint->text, "Использовать %s на %s", item_use_names[woody->inventory[woody->selected_item]], current_storage->use_hint_text);
+                    switch (current_lang) {
+                        case LANG_ENGLISH:
+                            sprintf(current_hint->text, "Use %s with %s", item_use_names_en[woody->inventory[woody->selected_item]], current_storage->use_hint_text);
+
+                            break;
+                        case LANG_RUSSIAN:
+                            sprintf(current_hint->text, "Использовать %s на %s", item_use_names_ru[woody->inventory[woody->selected_item]], current_storage->use_hint_text);
+
+                            break;
+                    }
                 } else {
                     strcpy(current_hint->text, current_storage->hint_text);
                 }
@@ -756,7 +795,16 @@ static void woody_hints_update(Woody* woody) {
 
                 Hint* current_hint = &woody->hints[0];
                 if (woody->inventory_using) {
-                    sprintf(current_hint->text, "Использовать %s на %s", item_use_names[woody->inventory[woody->selected_item]], current_use_object->use_hint_text);
+                    switch (current_lang) {
+                        case LANG_ENGLISH:
+                            sprintf(current_hint->text, "Use %s with %s", item_use_names_en[woody->inventory[woody->selected_item]], current_use_object->use_hint_text);
+
+                            break;
+                        case LANG_RUSSIAN:
+                            sprintf(current_hint->text, "Использовать %s на %s", item_use_names_ru[woody->inventory[woody->selected_item]], current_use_object->use_hint_text);
+
+                            break;
+                    }
                 } else {
                     strcpy(current_hint->text, current_use_object->hint_text);
                 }

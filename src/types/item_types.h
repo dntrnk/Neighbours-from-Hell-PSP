@@ -68,6 +68,7 @@ typedef enum {
     ITEM_WRENCH
 } Item;
 
-extern const char* const item_use_names[];
+extern const char* const item_use_names_en[];
+extern const char* const item_use_names_ru[];
 
 #endif // ITEM_TYPES_H

@@ -1,7 +1,4 @@
 {
-	"game_version": "0.2.0",
-
-	"episode_name": "Сделал гадость - сердцу радость",
     "houseBg1": "assets_thq/sprites/house/house13a.png",
     "houseBg2": "assets_thq/sprites/house/house13b.png",
     
@@ -176,9 +173,7 @@
 		{
 			"room": "ROOM_ANC",
 			"collision_x": 303,
-			"collision_y": 240,
-			"hint_enter_text": "Спрятаться в шкафу",
-			"hint_exit_text": "Выйти из шкафа"
+			"collision_y": 240
 		}
 	]
 }
