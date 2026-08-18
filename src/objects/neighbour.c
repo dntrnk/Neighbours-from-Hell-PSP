@@ -458,7 +458,7 @@ Neighbour* neighbour_create(
     memset(neighbour, 0, sizeof(Neighbour));
 
     // Анимации
-    for (int i = 0; i < 16; i++) {
+    for (size_t i = 0; i < 16; i++) {
         neighbour->spritelists[i] = spritelists[i];
         neighbour->gfxdata[i] = gfxdata[i];
         neighbour->animations[i] = animations[i];

@@ -211,7 +211,7 @@ void NFHSoundPlay(int sound) {
         } else {
             short new_sound_channel = sound_channels_order[30];
 
-            for (int i = 0; i < sizeof(sound_channels_bindings) / sizeof(sound_channels_bindings[0]); i++) {
+            for (size_t i = 0; i < sizeof(sound_channels_bindings) / sizeof(sound_channels_bindings[0]); i++) {
                 if (sound_channels_bindings[i] == new_sound_channel) {
                     sound_channels_bindings[i] = 0;
                     sound_channels_order[30] = -1;
@@ -233,16 +233,16 @@ void NFHSoundPlay(int sound) {
 
         int order_index = 11; // Да лучше просто тут захардкодить я всё равно систему звуков потом перепишу
 
-        for (int i = order_index; i < 31; i++) {
+        for (size_t i = order_index; i < 31; i++) {
             if (sound_channels_order[i] == -1) {
-                for (int j = 30; j > order_index; j--) {
+                for (size_t j = 30; j > order_index; j--) {
                     sound_channels_order[j] = sound_channels_order[j-1];
                 }
                 sound_channels_order[order_index] = current_sound_channel;
 
                 break;
             } else if (sound_channels_order[i] == current_sound_channel) {
-                for (int j = i; j > order_index; j--) {
+                for (size_t j = i; j > order_index; j--) {
                     sound_channels_order[j] = sound_channels_order[j-1];
                 }
                 sound_channels_order[order_index] = current_sound_channel;
@@ -264,7 +264,7 @@ void NFHSoundPreload(int sound) {
         } else {
             short new_sound_channel = sound_channels_order[30];
 
-            for (int i = 0; i < sizeof(sound_channels_bindings) / sizeof(sound_channels_bindings[0]); i++) {
+            for (size_t i = 0; i < sizeof(sound_channels_bindings) / sizeof(sound_channels_bindings[0]); i++) {
                 if (sound_channels_bindings[i] == new_sound_channel) {
                     sound_channels_bindings[i] = 0;
                     sound_channels_order[30] = -1;
@@ -280,16 +280,16 @@ void NFHSoundPreload(int sound) {
         }
     }
 
-    for (int i = 0; i < 31; i++) {
+    for (size_t i = 0; i < 31; i++) {
         if (sound_channels_order[i] == -1) {
-            for (int j = 30; j > 0; j--) {
+            for (size_t j = 30; j > 0; j--) {
                 sound_channels_order[j] = sound_channels_order[j-1];
             }
             sound_channels_order[0] = current_sound_channel;
 
             break;
         } else if (sound_channels_order[i] == current_sound_channel) {
-            for (int j = i; j > 0; j--) {
+            for (size_t j = i; j > 0; j--) {
                 sound_channels_order[j] = sound_channels_order[j-1];
             }
             sound_channels_order[0] = current_sound_channel;
@@ -300,7 +300,7 @@ void NFHSoundPreload(int sound) {
 }
 
 void NFHSoundUnloadAll(void) {
-    for (int channel = 17; channel < 48; channel++) {
+    for (size_t channel = 17; channel < 48; channel++) {
         int sound_status = AalibGetStatus(channel);
 
         if (sound_status == PSPAALIB_STATUS_PLAYING || sound_status == PSPAALIB_STATUS_PAUSED || sound_status == PSPAALIB_STATUS_STOPPED) {
@@ -311,18 +311,18 @@ void NFHSoundUnloadAll(void) {
         }
     }
 
-    for (unsigned int i = 0; i < sizeof(sound_channels_bindings) / sizeof(sound_channels_bindings[0]); i++) {
+    for (size_t i = 0; i < sizeof(sound_channels_bindings) / sizeof(sound_channels_bindings[0]); i++) {
         sound_channels_bindings[i] = 0;
     }
 
-    for (int i = 0; i < 31; i++) {
+    for (size_t i = 0; i < 31; i++) {
         sound_channels[i].sound = -1;
         sound_channels[i].channel = 0;
     }
 
     next_free_sound_channel = 17;
 
-    for (int i = 0; i < 31; i++) {
+    for (size_t i = 0; i < 31; i++) {
         sound_channels_order[i] = -1;
     }
 }

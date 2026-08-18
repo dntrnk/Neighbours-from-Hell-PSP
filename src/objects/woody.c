@@ -78,7 +78,7 @@ Woody* woody_create(
     memset(woody, 0, sizeof(Woody));
 
     // Анимации
-    for (int i = 0; i < 16; i++) {
+    for (size_t i = 0; i < 16; i++) {
         woody->spritelists[i] = spritelists[i];
         woody->gfxdata[i] = gfxdata[i];
         woody->animations[i] = animations[i];
@@ -184,7 +184,7 @@ Woody* woody_create(
     woody->total_tricks = total_tricks;
 
     // Инвентарь
-    for (int i = 0; i < WOODY_MAX_ITEMS_IN_INVENTORY; i++) {
+    for (size_t i = 0; i < WOODY_MAX_ITEMS_IN_INVENTORY; i++) {
         woody->inventory[i] = ITEM_NONE;
     }
 
@@ -197,7 +197,7 @@ Woody* woody_create(
     woody->trick_making_length = 0;
 
     // Интерфейс
-    for (int i = 0; i < MAX_HINTS; i++) {
+    for (size_t i = 0; i < MAX_HINTS; i++) {
         woody->hints[i].show = false;
         woody->hints[i].is_active_goal = false;
     }
@@ -315,7 +315,7 @@ void woody_dest_door_animation_set(Woody* woody, int pack, int animation) {
 static LookObject* woody_find_look_object_at_x(const Woody* woody) {
     LookObject** look_objects_in_room = woody->look_objects[woody->room];
 
-    for (int i = 0; i < MAX_LOOK_OBJECTS_IN_ROOM; i++) {
+    for (size_t i = 0; i < MAX_LOOK_OBJECTS_IN_ROOM; i++) {
         LookObject* current_look_object = look_objects_in_room[i];
         if (!current_look_object) break;
         if (woody->x == current_look_object->collision_x) return current_look_object;
@@ -327,7 +327,7 @@ static LookObject* woody_find_look_object_at_x(const Woody* woody) {
 static Storage* woody_find_storage_at_x(const Woody* woody) {
     Storage** storages_in_room = woody->storages[woody->room];
 
-    for (int i = 0; i < MAX_STORAGES_IN_ROOM; i++) {
+    for (size_t i = 0; i < MAX_STORAGES_IN_ROOM; i++) {
         Storage* current_storage = storages_in_room[i];
         if (!current_storage) break;
         if (woody->x == current_storage->collision_x) return current_storage;
@@ -339,7 +339,7 @@ static Storage* woody_find_storage_at_x(const Woody* woody) {
 static UseObject* woody_find_use_object_at_x(const Woody* woody) {
     UseObject** use_objects_in_room = woody->use_objects[woody->room];
 
-    for (int i = 0; i < MAX_USE_OBJECTS_IN_ROOM; i++) {
+    for (size_t i = 0; i < MAX_USE_OBJECTS_IN_ROOM; i++) {
         UseObject* current_use_object = use_objects_in_room[i];
         if (!current_use_object) break;
         if (woody->x == current_use_object->collision_x) return current_use_object;
@@ -353,7 +353,7 @@ static void woody_inventory_delete_item(Woody* woody, const int item_to_delete) 
     if (item_to_delete != WOODY_MAX_ITEMS_IN_INVENTORY - 1) {
         woody->inventory[item_to_delete] = woody->inventory[item_to_delete + 1];
     }
-    for (int item = item_to_delete + 1; item < (WOODY_MAX_ITEMS_IN_INVENTORY - 1); item++) {
+    for (size_t item = item_to_delete + 1; item < (WOODY_MAX_ITEMS_IN_INVENTORY - 1); item++) {
         if (woody->inventory[item] == ITEM_NONE) break;
         woody->inventory[item] = woody->inventory[item+1];
     }
@@ -425,7 +425,7 @@ static void woody_auto_move_check(Woody* woody) {
     // Авто-движение к LookObject
     if (controls_pressed(PSP_CTRL_SQUARE) && ((woody->state != STATE_LOOK_OBJECT || woody->inventory_using) && woody->state != STATE_MAKING_TRICK)) {
         LookObject** look_object_in_room = woody->look_objects[woody->room];
-        for (int i = 0; i < MAX_LOOK_OBJECTS_IN_ROOM; i++) {
+        for (size_t i = 0; i < MAX_LOOK_OBJECTS_IN_ROOM; i++) {
             LookObject* current_look_object = look_object_in_room[i];
             if (current_look_object) {
                 if (((abs(current_look_object->collision_x - woody->x) < WOODY_INTERACT_DISTANCE) && woody->y == woody->floor_y) || (current_look_object->collision_x == woody->x)) {
@@ -469,7 +469,7 @@ static void woody_auto_move_check(Woody* woody) {
     // Авто-движение к Storages
     if (controls_pressed(PSP_CTRL_CROSS)) {
         Storage** storages_in_room = woody->storages[woody->room];
-        for (int i = 0; i < MAX_STORAGES_IN_ROOM; i++) {
+        for (size_t i = 0; i < MAX_STORAGES_IN_ROOM; i++) {
             Storage* current_storage = storages_in_room[i];
             if (current_storage) {
                 if (((abs(current_storage->collision_x - woody->x) < WOODY_INTERACT_DISTANCE) && woody->y == woody->floor_y) || (current_storage->collision_x == woody->x)) {
@@ -490,7 +490,7 @@ static void woody_auto_move_check(Woody* woody) {
     // Авто-движение к UseObjects
     if (controls_pressed(PSP_CTRL_CROSS)) {
         UseObject** use_objects_in_room = woody->use_objects[woody->room];
-        for (int i = 0; i < MAX_USE_OBJECTS_IN_ROOM; i++) {
+        for (size_t i = 0; i < MAX_USE_OBJECTS_IN_ROOM; i++) {
             UseObject* current_use_object = use_objects_in_room[i];
             if (current_use_object) {
                 if ((((abs(current_use_object->collision_x - woody->x) < WOODY_INTERACT_DISTANCE && woody->y == woody->floor_y) || (current_use_object->collision_x == woody->x))) && (woody->state != STATE_MAKING_TRICK)) {
@@ -521,7 +521,7 @@ static void woody_auto_move_complete(Woody* woody) {
                 woody_animation_set(woody, ANIMATION_PACK_WOODY_GENERIC, ANIMATION_WOODY_MS2);
             } else {
                 // Ищем текущий LookObject
-                for (int i = 0; i < MAX_LOOK_OBJECTS_IN_ROOM; i++) {
+                for (size_t i = 0; i < MAX_LOOK_OBJECTS_IN_ROOM; i++) {
                     LookObject* current_look_object = woody->look_objects[woody->room][i];
                     if (current_look_object) {
                         if (current_look_object->collision_x == woody->x) {
@@ -649,14 +649,14 @@ static void woody_auto_move_complete(Woody* woody) {
 
 static void woody_hints_update(Woody* woody) {
     // Отключаем существующие подсказки
-    for (int i = 0; i < MAX_HINTS; i++) {
+    for (size_t i = 0; i < MAX_HINTS; i++) {
         Hint* current_hint = &woody->hints[i];
         current_hint->show = false;
         current_hint->is_active_goal = false;
     }
 
     // Смотрим LookObjects
-    for (int i = 0; i < MAX_LOOK_OBJECTS_IN_ROOM; i++) {
+    for (size_t i = 0; i < MAX_LOOK_OBJECTS_IN_ROOM; i++) {
         LookObject* current_look_object = woody->look_objects[woody->room][i];
         if (current_look_object) {
             if (abs(current_look_object->collision_x - woody->x) < WOODY_INTERACT_DISTANCE) {
@@ -750,7 +750,7 @@ static void woody_hints_update(Woody* woody) {
     }
 
     // Смотрим Storages
-    for (int i = 0; i < MAX_STORAGES_IN_ROOM; i++) {
+    for (size_t i = 0; i < MAX_STORAGES_IN_ROOM; i++) {
         Storage* current_storage = woody->storages[woody->room][i];
         if (current_storage) {
             if (abs(current_storage->collision_x - woody->x) < WOODY_INTERACT_DISTANCE) {
@@ -786,7 +786,7 @@ static void woody_hints_update(Woody* woody) {
     }
 
     // Смотрим UseObjects
-    for (int i = 0; i < MAX_USE_OBJECTS_IN_ROOM; i++) {
+    for (size_t i = 0; i < MAX_USE_OBJECTS_IN_ROOM; i++) {
         UseObject* current_use_object = woody->use_objects[woody->room][i];
         if (current_use_object) {
             if (abs(current_use_object->collision_x - woody->x) < WOODY_INTERACT_DISTANCE) {
@@ -823,7 +823,7 @@ static void woody_hints_update(Woody* woody) {
     }
 
     // Сдвиг active_goal в начало подсказок
-    for (int i = 0; i < MAX_HINTS; i++) {
+    for (size_t i = 0; i < MAX_HINTS; i++) {
         Hint* current_hint = &woody->hints[i];
         if (current_hint->is_active_goal) {
             switch (i) {
@@ -979,7 +979,7 @@ static void woody_update_h_move(Woody* woody) {
 
     // Ассист движения к вертикальным дверям
     if (controls_held(PSP_CTRL_UP)) {
-        for (int door = 0; door < MAX_V_DOORS_IN_ROOM; door++) {
+        for (size_t door = 0; door < MAX_V_DOORS_IN_ROOM; door++) {
             if (woody->v_doors[woody->room][door]) {
                 int current_collision_x = woody->v_doors[woody->room][door]->collision_x;
                 int distance = abs(current_collision_x - woody->x);
@@ -1052,7 +1052,7 @@ static void woody_update_v_move(Woody* woody) {
     woody->y += woody->velocity_y;
 
     // Вход в вертикальную дверь
-    for (int door = 0; door < MAX_V_DOORS_IN_ROOM; door++) {
+    for (size_t door = 0; door < MAX_V_DOORS_IN_ROOM; door++) {
         vDoor* current_door = woody->v_doors[woody->room][door];
         if (current_door) {
             if (current_door->using_by == USING_NONE && woody->x == current_door->collision_x && woody->y <= current_door->collision_y) {
@@ -1236,7 +1236,7 @@ static void woody_update_storage_found(Woody* woody) {
             int first_item_index = woody->item_count;
             woody->inventory_animation_first_index = first_item_index;
             woody->inventory_animation_last_index = first_item_index;
-            for (int i = 0; i < MAX_ITEMS_IN_STORAGE; i++) {
+            for (size_t i = 0; i < MAX_ITEMS_IN_STORAGE; i++) {
                 Item current_item = current_storage->items[i];
                 if (current_item != ITEM_NONE) {
                     woody->inventory[first_item_index + i] = current_item;
@@ -1567,8 +1567,8 @@ static void woody_update_level_ending(Woody* woody) {
         woody->camera_door_offset_y = 0;
 
         // Делаем сразу все двери USING_BY = USING_NONE, потом сделаю как-нибудь лучше
-        for (int room = 0; room < 9; room++) {
-            for (int i = 0; i < 2; i++) {
+        for (size_t room = 0; room < 9; room++) {
+            for (size_t i = 0; i < 2; i++) {
                 hDoor* current_door = woody->h_doors[room][i];
                 if (current_door) {
                     current_door->using_by = USING_NONE;
@@ -1576,8 +1576,8 @@ static void woody_update_level_ending(Woody* woody) {
             }
         }
 
-        for (int room = 0; room < 9; room++) {
-            for (int i = 0; i < MAX_V_DOORS_IN_ROOM; i++) {
+        for (size_t room = 0; room < 9; room++) {
+            for (size_t i = 0; i < MAX_V_DOORS_IN_ROOM; i++) {
                 vDoor* current_door = woody->v_doors[room][i];
                 if (current_door) {
                     current_door->using_by = USING_NONE;
@@ -1862,7 +1862,7 @@ void woody_draw_ui(const Woody* woody) {
     if (!woody->in_door) {
         int hint_text_x = 93;
 
-        for (int i = 0; i < MAX_HINTS; i++) {
+        for (size_t i = 0; i < MAX_HINTS; i++) {
             const Hint* current_hint = &woody->hints[i];
             if (!current_hint->show) break;
 
@@ -1901,7 +1901,7 @@ void woody_draw_ui(const Woody* woody) {
         const bool is_auto_moving = (woody->state == STATE_AUTO_H_MOVE || woody->state == STATE_AUTO_V_MOVE);
         const bool is_targeted_action = (woody->auto_move_goal_type == GOAL_LOOK_OBJECT || woody->auto_move_goal_type == GOAL_HIDEOUT || woody->auto_move_goal_type == GOAL_STORAGE);
 
-        for (int i = 0; i < woody->item_count; i++) {
+        for (size_t i = 0; i < woody->item_count; i++) {
             const int item = woody->inventory[i];
             if (item == ITEM_NONE) break;
 

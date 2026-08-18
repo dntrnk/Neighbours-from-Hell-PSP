@@ -183,7 +183,7 @@ static void init(void) {
     room_count = cJSON_GetArraySize(rooms);
 
     // Загрузка коллизий из JSON
-    for (int i = 0; i < room_count; i++) {
+    for (size_t i = 0; i < room_count; i++) {
         cJSON* current_room = cJSON_GetArrayItem(rooms, i);
         
         RoomID room_type = string_to_room_type(json_get_item_string(current_room, "room", 15));
@@ -201,8 +201,8 @@ static void init(void) {
     g2d_Flip(G2D_VSYNC);
 
     // Горизонтальные двери
-    for (int room = 0; room < room_count; room++) {
-        for (int i = 0; i < 2; i++) {
+    for (size_t room = 0; room < room_count; room++) {
+        for (size_t i = 0; i < 2; i++) {
             h_doors[room][i] = NULL;
         }
     }
@@ -212,7 +212,7 @@ static void init(void) {
 
     int parsed_h_doors_count = cJSON_GetArraySize(parsed_h_doors);
 
-    for (int i = 0; i < parsed_h_doors_count; i++) {
+    for (size_t i = 0; i < parsed_h_doors_count; i++) {
         cJSON* parsed_current_door = cJSON_GetArrayItem(parsed_h_doors, i);
         
         RoomID room = string_to_room_type(json_get_item_string(parsed_current_door, "room", 15));
@@ -247,8 +247,8 @@ static void init(void) {
     }
 
     // Вертикальные двери
-    for (int room = 0; room < room_count; room++) {
-        for (int i = 0; i < MAX_V_DOORS_IN_ROOM; i++) {
+    for (size_t room = 0; room < room_count; room++) {
+        for (size_t i = 0; i < MAX_V_DOORS_IN_ROOM; i++) {
             v_doors[room][i] = NULL;
         }
     }
@@ -258,14 +258,14 @@ static void init(void) {
 
     int parsed_v_doors_count = cJSON_GetArraySize(parsed_v_doors);
 
-    for (int i = 0; i < parsed_v_doors_count; i++) {
+    for (size_t i = 0; i < parsed_v_doors_count; i++) {
         cJSON* parsed_current_door = cJSON_GetArrayItem(parsed_v_doors, i);
         
         RoomID room = string_to_room_type(json_get_item_string(parsed_current_door, "room", 15));
 
         int index = 0;
 
-        for (int j = 0; j < MAX_V_DOORS_IN_ROOM; j++) {
+        for (size_t j = 0; j < MAX_V_DOORS_IN_ROOM; j++) {
             if (!v_doors[room][j]) {
                 index = j;
                 break;
@@ -297,27 +297,27 @@ static void init(void) {
     // Интерактивные объекты
     new_hint_id = 0;
 
-    for (int room = 0; room < room_count; room++) {
-        for (int i = 0; i < MAX_LOOK_OBJECTS_IN_ROOM; i++) {
+    for (size_t room = 0; room < room_count; room++) {
+        for (size_t i = 0; i < MAX_LOOK_OBJECTS_IN_ROOM; i++) {
             look_objects[room][i] = NULL;
         }
     }
 
     // Hideouts
-    for (int i = 0; i < room_count; i++) {
+    for (size_t i = 0; i < room_count; i++) {
         hideouts[i] = NULL;
     }
 
     // Хранилища
-    for (int room = 0; room < room_count; room++) {
-        for (int i = 0; i < MAX_STORAGES_IN_ROOM; i++) {
+    for (size_t room = 0; room < room_count; room++) {
+        for (size_t i = 0; i < MAX_STORAGES_IN_ROOM; i++) {
             storages[room][i] = NULL;
         }
     }
 
     // use_objects
-    for (int room = 0; room < room_count; room++) {
-        for (int i = 0; i < MAX_USE_OBJECTS_IN_ROOM; i++) {
+    for (size_t room = 0; room < room_count; room++) {
+        for (size_t i = 0; i < MAX_USE_OBJECTS_IN_ROOM; i++) {
             use_objects[room][i] = NULL;
         }
     }
@@ -408,7 +408,7 @@ static void init(void) {
 
     Phrase phrases[tutorial_phrases_count];
 
-    for (int i = 0; i < tutorial_phrases_count; i++) {
+    for (size_t i = 0; i < tutorial_phrases_count; i++) {
         cJSON* current_tutorial_phrase = cJSON_GetArrayItem(tutorial_phrases, i);
 
         // Отрабатываем фразы
@@ -422,7 +422,7 @@ static void init(void) {
         Phrase* current_phrase = &phrases[i];
 
         // Отрабатываем строки
-        for (int j = 0; j < phrase_text_count; j++) {
+        for (size_t j = 0; j < phrase_text_count; j++) {
             cJSON* parsed_current_phrase_text = cJSON_GetArrayItem(current_phrase_texts, j);
             const char* current_text = json_get_item_string(parsed_current_phrase_text, "text", 255);
             PhraseText* current_phrase_text = &current_phrase->phrase_texts[j];
@@ -536,7 +536,7 @@ static void draw(void) {
     // h_doors
 
     // Левые двери
-    for (int room = 0; room < room_count; room++) {
+    for (size_t room = 0; room < room_count; room++) {
         hDoor* current_door = h_doors[room][LEFT_DOOR];
 
         if (!current_door) continue;
@@ -553,7 +553,7 @@ static void draw(void) {
     }
 
     // Правые двери
-    for (int room = 0; room < room_count; room++) {
+    for (size_t room = 0; room < room_count; room++) {
         hDoor* current_door = h_doors[room][RIGHT_DOOR];
 
         if (!current_door) continue;
@@ -570,8 +570,8 @@ static void draw(void) {
     }
 
     // v_doors
-    for (int room = 0; room < room_count; room++) {
-        for (int door = 0; door < MAX_V_DOORS_IN_ROOM; door++) {
+    for (size_t room = 0; room < room_count; room++) {
+        for (size_t door = 0; door < MAX_V_DOORS_IN_ROOM; door++) {
             vDoor* current_door = v_doors[room][door];
 
             if (!current_door) continue;
@@ -589,8 +589,8 @@ static void draw(void) {
     }
 
     // look_objects
-    for (int room = 0; room < room_count; room++) {
-        for (int i = 0; i < MAX_LOOK_OBJECTS_IN_ROOM; i++) {
+    for (size_t room = 0; room < room_count; room++) {
+        for (size_t i = 0; i < MAX_LOOK_OBJECTS_IN_ROOM; i++) {
             LookObject* current_look_object = look_objects[room][i];
 
             if (!current_look_object) break; // Важно, чтобы look_objects по порядку ставили
@@ -606,8 +606,8 @@ static void draw(void) {
     }
 
     // storages
-    for (int room = 0; room < room_count; room++) {
-        for (int i = 0; i < MAX_STORAGES_IN_ROOM; i++) {
+    for (size_t room = 0; room < room_count; room++) {
+        for (size_t i = 0; i < MAX_STORAGES_IN_ROOM; i++) {
             Storage* current_storage = storages[room][i];
 
             if (!current_storage) break; // Важно, чтобы storages по порядку ставили
@@ -625,8 +625,8 @@ static void draw(void) {
     }
 
     // use_objects
-    for (int room = 0; room < room_count; room++) {
-        for (int i = 0; i < MAX_USE_OBJECTS_IN_ROOM; i++) {
+    for (size_t room = 0; room < room_count; room++) {
+        for (size_t i = 0; i < MAX_USE_OBJECTS_IN_ROOM; i++) {
             UseObject* current_use_object = use_objects[room][i];
 
             if (!current_use_object) break; // Важно, чтобы use_objects по порядку ставили
@@ -681,8 +681,8 @@ static void unload(void) {
     g2d_FreeImage(houseBg2);
 
     // h_doors_unload
-    for (int room = 0; room < room_count; room++) {
-        for (int i = 0; i < 2; i++) {
+    for (size_t room = 0; room < room_count; room++) {
+        for (size_t i = 0; i < 2; i++) {
             if (h_doors[room][i]) {
                 free(h_doors[room][i]);
                 h_doors[room][i] = NULL;
@@ -691,8 +691,8 @@ static void unload(void) {
     }
 
     // v_doors_unload
-    for (int room = 0; room < room_count; room++) {
-        for (int i = 0; i < MAX_V_DOORS_IN_ROOM; i++) {
+    for (size_t room = 0; room < room_count; room++) {
+        for (size_t i = 0; i < MAX_V_DOORS_IN_ROOM; i++) {
             if (v_doors[room][i]) {
                 free(v_doors[room][i]);
                 v_doors[room][i] = NULL;
@@ -701,8 +701,8 @@ static void unload(void) {
     }
 
     // look_objects_unload
-    for (int room = 0; room < room_count; room++) {
-        for (int i = 0; i < MAX_LOOK_OBJECTS_IN_ROOM; i++) {
+    for (size_t room = 0; room < room_count; room++) {
+        for (size_t i = 0; i < MAX_LOOK_OBJECTS_IN_ROOM; i++) {
             if (look_objects[room][i]) {
                 free(look_objects[room][i]);
                 look_objects[room][i] = NULL;
@@ -711,15 +711,15 @@ static void unload(void) {
     }
 
     // hideouts unload
-    for (int room = 0; room < room_count; room++) {
+    for (size_t room = 0; room < room_count; room++) {
         if (hideouts[room]) {
             free(hideouts[room]);
         }
     }
 
     // storages unload
-    for (int room = 0; room < room_count; room++) {
-        for (int i = 0; i < MAX_STORAGES_IN_ROOM; i++) {
+    for (size_t room = 0; room < room_count; room++) {
+        for (size_t i = 0; i < MAX_STORAGES_IN_ROOM; i++) {
             if (storages[room][i]) {
                 free(storages[room][i]);
                 storages[room][i] = NULL;
@@ -728,8 +728,8 @@ static void unload(void) {
     }
 
     // use_objects unload
-    for (int room = 0; room < room_count; room++) {
-        for (int i = 0; i < MAX_USE_OBJECTS_IN_ROOM; i++) {
+    for (size_t room = 0; room < room_count; room++) {
+        for (size_t i = 0; i < MAX_USE_OBJECTS_IN_ROOM; i++) {
             if (use_objects[room][i]) {
                 free(use_objects[room][i]);
                 use_objects[room][i] = NULL;
